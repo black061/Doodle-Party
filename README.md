@@ -44,12 +44,12 @@ Bu proje çalışan bir başlangıç sürümüdür; oda/çizim/tahmin akışı g
 - Doğru tahmin eden oyuncu puan kazanır ve tur biter.
 - Varsayılan oyun 5 tur ve tur başına 80 saniyedir.
 
+## Oda izolasyonu ve yeni oda seçenekleri
 
-## Yeni özellikler
+- Her Socket.IO bağlantısı aynı anda yalnızca bir oyun odasına bağlı tutulur. Başka odaya geçerken önceki odadan ayrılır.
+- Oda güncellemeleri, çizimler, temizleme işlemleri, sohbet ve oyun olayları oda koduyla sınırlandırılır; başka odaların üyelerine gönderilmez.
+- Davet bağlantısı `?room=ODA_KODU` biçimindedir. Bağlantıyı açan oyuncu kodu otomatik doldurulmuş şekilde katılabilir.
+- Lobi sohbeti yalnızca o odadaki oyunculara görünür ve oda mesaj geçmişi oda belleğinde tutulur.
+- Oda oluştururken süre, tur sayısı, oyuncu sınırı, zorluk, birden fazla kelime kategorisi ve özel kelime listesi seçilebilir.
 
-- Oda oluştururken çizim süresi (30, 45, 60, 90, 120 veya 180 saniye), tur sayısı, oyuncu sınırı, kategori ve zorluk seçimi.
-- Meyveler, yiyecekler, eşyalar, hayvanlar, taşıtlar, doğa, meslekler, spor, teknoloji, müzik, fantastik ve ülkeler kategorileri; ayrıca karışık mod.
-- Lobide tek tıkla kopyalanabilen davet bağlantısı. Davet bağlantısını açan oyuncu oda kodunu yazmadan lobiye katılır.
-- Oda koduyla katılma seçeneği korunur.
-
-Davet bağlantıları aynı Render adresinde `?room=ODA_KODU` parametresini kullanır. Sunucu oda ayarlarını doğrular ve oyuncu sınırını sunucu tarafında uygular.
+Not: Odalar sunucu belleğinde tutulur. Sunucu yeniden başlatılırsa odalar ve geçici sohbet geçmişleri sıfırlanır. Kalıcı hesap/veritabanı bu sürümde bulunmaz.

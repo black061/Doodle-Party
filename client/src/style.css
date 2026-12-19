@@ -47,3 +47,37 @@ footer{display:flex;justify-content:space-between;color:#716c94;font-size:10px;p
 .finish-drawing-btn{width:100%;margin-top:10px;padding:10px}
 @media(max-width:950px){.canvas-tools{align-items:flex-start}.canvas-tool-right{margin-left:auto}.drawing-canvas{min-height:280px}}
 @media(max-width:650px){.game-shell{height:auto;min-height:100vh}.game-layout{display:flex;flex-direction:column}.score-panel{order:2}.play-area{order:1;min-height:460px}.chat-panel{order:3;min-height:220px}.canvas-wrap{min-height:390px}.canvas-tools{align-items:center}.tool-actions input{width:55px}}
+
+
+/* Dark premium room chat + restored invite sharing */
+.lobby-chat{background:linear-gradient(145deg,#211d3e 0%,#19162f 100%);border:1px solid #ffffff20;box-shadow:0 14px 34px #08061738,inset 0 1px 0 #ffffff0b;color:#f5f2ff}
+.lobby-chat-title{border-bottom:1px solid #ffffff16}
+.lobby-chat h3{color:#f5f2ff}
+.lobby-chat-title>small{color:#a49cbe}
+.lobby-chat-messages{background:transparent;color:#d4cfea;scrollbar-color:#554a7b transparent}
+.lobby-user-message b{color:#b9a2ff}
+.lobby-user-message span{color:#e1dcf2}
+.lobby-system-message{background:#ffffff0c;color:#aaa1c5;border:1px solid #ffffff0b}
+.lobby-chat form{border-top:1px solid #ffffff16}
+.lobby-chat form input{background:#151229;border:1px solid #ffffff22;color:#f7f4ff}
+.lobby-chat form input::placeholder{color:#8982a3}
+.lobby-chat form input:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #a78bfa22}
+.lobby-chat-actions{display:flex;align-items:center;gap:10px;min-width:0}
+.chat-invite-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #a78bfa55;border-radius:9px;background:#8b6be51c;color:#d9ccff;font-size:10px;font-weight:900;white-space:nowrap;transition:.18s}
+.chat-invite-btn:hover{background:#8b6be533;border-color:#b9a2ff;transform:translateY(-1px)}
+@media(max-width:650px){.lobby-chat-title{align-items:flex-start}.lobby-chat-actions{align-items:flex-end;flex-direction:column;gap:6px}.lobby-chat-title>small{font-size:9px}.chat-invite-btn{padding:7px 9px}}
+
+/* Room chat: dark theme, emoji picker and always-visible invite controls */
+.chat-compose-wrap{position:relative;width:100%;min-width:0}
+.lobby-chat .chat-compose-wrap form{width:100%}
+.lobby-chat .chat-compose-wrap form .emoji-toggle,
+.chat-form .emoji-toggle{width:42px;min-width:42px;flex:0 0 42px;background:#ffffff0b;color:#cfc3ff;border:1px solid #ffffff20;box-shadow:none}
+.lobby-chat .chat-compose-wrap form .emoji-toggle:hover,
+.chat-form .emoji-toggle:hover{background:#a78bfa25;border-color:#a78bfa88}
+.emoji-picker{position:absolute;z-index:20;left:0;bottom:calc(100% + 9px);width:min(292px,100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px;background:#211d3e;border:1px solid #ffffff24;border-radius:13px;box-shadow:0 16px 36px #08061799}
+.emoji-picker button{min-width:0;min-height:36px;border:0;border-radius:8px;background:#ffffff0a;color:#fff;font-size:20px;cursor:pointer;transition:background .15s,transform .15s}
+.emoji-picker button:hover{background:#8b69e655;transform:scale(1.08)}
+.lobby-chat .lobby-chat-actions{flex-wrap:wrap;justify-content:flex-end}
+.lobby-chat .chat-invite-btn{min-height:31px}
+.lobby-chat{color:#f5f2ff}
+@media(max-width:650px){.lobby-chat .chat-compose-wrap form .emoji-toggle{width:38px;min-width:38px;flex-basis:38px}.emoji-picker{width:min(260px,100%);grid-template-columns:repeat(5,minmax(0,1fr))}}

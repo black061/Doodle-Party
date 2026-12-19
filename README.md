@@ -43,3 +43,13 @@ Bu proje çalışan bir başlangıç sürümüdür; oda/çizim/tahmin akışı g
 - Çizen oyuncunun kelimesi yalnızca kendisine gönderilir.
 - Doğru tahmin eden oyuncu puan kazanır ve tur biter.
 - Varsayılan oyun 5 tur ve tur başına 80 saniyedir.
+
+
+## Yeni özellikler
+
+- Oda oluştururken çizim süresi (30, 45, 60, 90, 120 veya 180 saniye), tur sayısı, oyuncu sınırı, kategori ve zorluk seçimi.
+- Meyveler, yiyecekler, eşyalar, hayvanlar, taşıtlar, doğa, meslekler, spor, teknoloji, müzik, fantastik ve ülkeler kategorileri; ayrıca karışık mod.
+- Lobide tek tıkla kopyalanabilen davet bağlantısı. Davet bağlantısını açan oyuncu oda kodunu yazmadan lobiye katılır.
+- Oda koduyla katılma seçeneği korunur.
+
+Davet bağlantıları aynı Render adresinde `?room=ODA_KODU` parametresini kullanır. Sunucu oda ayarlarını doğrular ve oyuncu sınırını sunucu tarafında uygular.

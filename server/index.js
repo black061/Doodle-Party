@@ -14,12 +14,27 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 1e6 });
 
 const rooms = new Map();
-const WORDS = ['güneş','kedi','roket','pizza','gökkuşağı','uçak','dondurma','kaplumbağa','şemsiye','deniz feneri','robot','kelebek','bisiklet','karpuz','penguen','kale','balon','piyano','ejderha','çilek'];
+const WORD_BANK = {
+  meyveler: ['elma','muz','çilek','karpuz','ananas','kiraz','portakal','üzüm','kivi','şeftali','nar','mango'],
+  yiyecekler: ['pizza','hamburger','dondurma','simit','lahmacun','makarna','pasta','patates kızartması','sushi','tost','kek','çorba'],
+  esyalar: ['şemsiye','sandalye','masa','lamba','saat','valiz','anahtar','gözlük','şişe','telefon','yastık','çanta'],
+  hayvanlar: ['kedi','köpek','penguen','kaplumbağa','kelebek','zürafa','aslan','fil','yunus','tavşan','tilki','panda'],
+  tasitlar: ['uçak','bisiklet','gemi','tren','helikopter','otobüs','motosiklet','roket','traktör','kaykay'],
+  doga: ['güneş','gökkuşağı','volkan','dağ','şelale','bulut','şimşek','çiçek','mantar','palmiye'],
+  meslekler: ['doktor','itfaiyeci','aşçı','öğretmen','astronot','polis','ressam','pilot','çiftçi','müzisyen'],
+  spor: ['futbol','basketbol','tenis','kayak','yüzme','boks','voleybol','bisiklet yarışı'],
+  teknoloji: ['bilgisayar','robot','kamera','kulaklık','klavye','drone','oyun kolu','televizyon'],
+  muzik: ['gitar','piyano','davul','keman','mikrofon','nota','saksafon'],
+  fantastik: ['ejderha','tek boynuzlu at','uzaylı','sihirli değnek','hayalet','deniz kızı','canavar'],
+  ulkeler: ['Türkiye','Japonya','Fransa','Brezilya','Mısır','İtalya','Kanada','Avustralya'],
+  karisik: []
+};
+WORD_BANK.karisik = Object.entries(WORD_BANK).filter(([k]) => k !== 'karisik').flatMap(([, words]) => words);
 
 const makeCode = () => crypto.randomBytes(3).toString('hex').toUpperCase();
 const publicRoom = room => ({
   code: room.code, hostId: room.hostId, status: room.status, round: room.round,
-  maxRounds: room.maxRounds, drawerId: room.drawerId, wordLength: room.word?.length || 0,
+  maxRounds: room.maxRounds, duration: room.duration, category: room.category, difficulty: room.difficulty, maxPlayers: room.maxPlayers, drawerId: room.drawerId, wordLength: room.word?.length || 0,
   endsAt: room.endsAt, players: [...room.players.values()].map(p => ({
     id: p.id, name: p.name, avatar: p.avatar, score: p.score, connected: p.connected
   }))
@@ -30,17 +45,20 @@ function pickDrawer(room) {
   const players = [...room.players.values()];
   const drawer = players[room.drawerIndex % players.length];
   room.drawerId = drawer.id;
-  room.word = WORDS[Math.floor(Math.random() * WORDS.length)];
+  const pool = WORD_BANK[room.category] || WORD_BANK.karisik;
+  const filtered = room.difficulty === 'kolay' ? pool.filter(w => w.length <= 7) : room.difficulty === 'zor' ? pool.filter(w => w.length >= 7) : pool;
+  const choices = filtered.length ? filtered : pool;
+  room.word = choices[Math.floor(Math.random() * choices.length)];
   room.status = 'playing';
-  room.endsAt = Date.now() + 80000;
+  room.endsAt = Date.now() + room.duration * 1000;
   io.to(room.code).emit('round:start', {
     drawerId: room.drawerId, wordLength: room.word.length,
-    round: room.round, maxRounds: room.maxRounds, duration: 80
+    round: room.round, maxRounds: room.maxRounds, duration: room.duration, category: room.category
   });
   io.to(drawer.id).emit('round:word', { word: room.word });
   emitRoom(room);
   clearTimeout(room.timer);
-  room.timer = setTimeout(() => finishRound(room, null), 80000);
+  room.timer = setTimeout(() => finishRound(room, null), room.duration * 1000);
 }
 function finishRound(room, winnerId) {
   if (!room || room.status !== 'playing') return;
@@ -66,10 +84,15 @@ function finishRound(room, winnerId) {
 }
 
 io.on('connection', socket => {
-  socket.on('room:create', ({ name, avatar }, cb = () => {}) => {
+  socket.on('room:create', ({ name, avatar, settings = {} }, cb = () => {}) => {
     const code = makeCode();
     const room = { code, hostId: socket.id, players: new Map(), status: 'lobby',
-      round: 0, maxRounds: 5, drawerIndex: 0, drawerId: null, word: '', timer: null };
+      round: 0, maxRounds: Math.min(20, Math.max(3, Number(settings.maxRounds) || 5)),
+      duration: [30,45,60,90,120,180].includes(Number(settings.duration)) ? Number(settings.duration) : 80,
+      category: WORD_BANK[settings.category] ? settings.category : 'karisik',
+      difficulty: ['kolay','orta','zor'].includes(settings.difficulty) ? settings.difficulty : 'orta',
+      maxPlayers: Math.min(12, Math.max(2, Number(settings.maxPlayers) || 12)),
+      drawerIndex: 0, drawerId: null, word: '', timer: null };
     room.players.set(socket.id, { id: socket.id, name: cleanName(name), avatar: avatar || '🦊', score: 0, connected: true });
     rooms.set(code, room); socket.join(code);
     cb({ ok: true, room: publicRoom(room) }); emitRoom(room);
@@ -79,7 +102,7 @@ io.on('connection', socket => {
     const room = rooms.get(String(code || '').toUpperCase());
     if (!room) return cb({ ok:false, error:'Bu oda bulunamadı.' });
     if (room.status !== 'lobby') return cb({ ok:false, error:'Oyun başlamış. Yeni oyuncu alınmıyor.' });
-    if (room.players.size >= 12) return cb({ ok:false, error:'Oda dolu (en fazla 12 oyuncu).' });
+    if (room.players.size >= room.maxPlayers) return cb({ ok:false, error:`Oda dolu (en fazla ${room.maxPlayers} oyuncu).` });
     room.players.set(socket.id, { id:socket.id, name:cleanName(name), avatar:avatar || '🐸', score:0, connected:true });
     socket.join(room.code); cb({ ok:true, room:publicRoom(room) }); emitRoom(room);
   });

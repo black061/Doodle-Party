@@ -53,3 +53,26 @@ Bu proje çalışan bir başlangıç sürümüdür; oda/çizim/tahmin akışı g
 - Oda oluştururken süre, tur sayısı, oyuncu sınırı, zorluk, birden fazla kelime kategorisi ve özel kelime listesi seçilebilir.
 
 Not: Odalar sunucu belleğinde tutulur. Sunucu yeniden başlatılırsa odalar ve geçici sohbet geçmişleri sıfırlanır. Kalıcı hesap/veritabanı bu sürümde bulunmaz.
+
+## Party Arena – Çoklu oyun modu
+
+Ana ekrandaki Parti Oyunları bölümünden altı oyun türünden biri seçilebilir. Her seçim ayrı bir oda türü olarak sunucuya kaydedilir; oda kodu, davet bağlantısı, oyuncu listesi, sohbet ve puan tablosu oda bazında çalışır.
+
+- Çiz ve Tahmin: mevcut çizim oyunu akışı.
+- Bilgi Arenası: çoktan seçmeli genel kültür soruları.
+- Doğru mu Yanlış mı?: iki seçenekli hızlı sorular.
+- Kelime Yarışı: harf ipucundan kelime bulma.
+- Kimim Ben?: ipuçlarından karakter/nesne bulma.
+- Anlat Bakalım: yasaklı kelime ipuçlarıyla sohbet üzerinden oynanan kelime bulma.
+
+Mini oyunlarda cevap kontrolü sunucuda yapılır, doğru cevap puanı sunucuda hesaplanır ve turlar sunucu zamanlayıcısıyla ilerler. Oda verileri mevcut sürümde RAM'de tutulur; sunucu yeniden başlatılırsa aktif odalar kapanır. Kalıcı hesap/veritabanı bu sürümün kapsamında değildir.
+
+## Klasik Okey (4 oyuncu)
+- Oyun seçicisinden **Klasik Okey** seçildiğinde oda kapasitesi 4'e sabitlenir.
+- Dört oyuncu olmadan oyun başlatılamaz.
+- Sunucu 106 taşı karıştırır, göstergeyi belirler ve 15/14/14/14 taş dağıtır.
+- Taş çekme, yerden atılan taşı alma ve taş atma işlemleri sunucuda sıra/üyelik kontrolünden geçer.
+- Oyuncular yalnızca kendi ellerini alır; ortak masada gösterge ve son atılan taş görünür.
+- Oyun motoru seri/grup düzeni ve 7 çift bitiş kontrolü yapar.
+
+Not: Bu sürüm ilk oynanabilir Klasik Okey uygulamasıdır. Okey puan/ceza tabloları, elden bitme, göstergeyle bitme, bağlantı kopunca koltuğu geri alma ve tam kapsamlı 101 Okey henüz bu sürümde yoktur. Sunucu odaları bellek içinde tutar; Render yeniden başlatıldığında devam eden masalar sıfırlanır.
